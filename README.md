@@ -16,29 +16,24 @@ Watch the Arabic video first for the language and layout, then the two draft vid
 
 ## Screenshots
 
-### Arabic interface
-
-![Booking list in Arabic](docs/images/arabic-list.png)
-![Booking object page in Arabic](docs/images/arabic-object-page.png)
-![Traveller with an Arabic name](docs/images/arabic-traveller.png)
-
 ### Service
 
-![Service binding published](docs/images/service_binding.png)
-![Service definition](docs/images/service_definition.png)
+![Service binding published](screenshots/service_binding.png)
+![Service definition](screenshots/service_defintion.png)
 
 ### Behavior
 
-![Root behavior definition](docs/images/root-bdef.png)
+![Root behavior definition](screenshots/Behaviourdef1.png)
+![Projection behavior definition](screenshots/behviourdef2.png)
 
 ### Database tables
 
-![Booking table](docs/images/databasetable_booking.png)
-![Step table](docs/images/database_table_steps.png)
-![Complaint table](docs/images/databasetable_complain.png)
-![Package table](docs/images/database_table_package.png)
-![Service provider table](docs/images/databasetable_servicepr.png)
-![Traveller table](docs/images/databasetable_traveller.png)
+![Booking table](screenshots/databasetable_booking.png)
+![Step table](screenshots/database_table_steps.png)
+![Complaint table](screenshots/databasetable_complain.png)
+![Package table](screenshots/database_table_package.png)
+![Service provider table](screenshots/databasetable_servicepr.png)
+![Traveller table](screenshots/databasetable_traveller.png)
 
 ## Architecture
 
@@ -105,15 +100,21 @@ The two validations and the step copy are currently empty stubs, so they don't r
 ## Repository layout
 
 ```
-docs/images/  screenshots used in this README
-tables/       database table definitions (DDL)
-views/        interface and projection CDS views
-behavior/     behavior definitions (managed and projection)
-classes/      behavior implementation class
-metadata/     UI metadata extensions
-services/     service definition
+screenshots/  screenshots used in this README
+src/          ABAP source exported by abapGit (tables, views, behavior, class, metadata, service)
+.abapgit.xml  abapGit configuration for this repository
+README.md     this file
 ```
 
 ## Running it
 
-1. Create a package in ABAP Development Tools on a BTP ABAP Environment, for example
+1. Create a package in ABAP Development Tools on a BTP ABAP Environment, for example `ZHAJJ_TRACKER_RL`.
+2. Create the objects in this order: tables, views, behavior definitions, class, projections, metadata extensions, service definition, service binding.
+3. Publish the service binding and open the preview.
+4. Seed the package table with two example packages, for example `UMRAH01` (10 days) and `HAJJ01` (30 days).
+
+## Licence and contact
+
+Educational and portfolio project. Feel free to read and learn from it.
+
+Contact: [LinkedIn](https://linkedin.com/in/sharfunisa-shajahan)
