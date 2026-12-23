@@ -4,55 +4,95 @@ A managed RAP application on SAP BTP ABAP Environment that tracks Hajj and Umrah
 
 > **All data in this repository is synthetic.** Names, passport numbers, dates, and bookings are invented for demonstration only. No real personal data is included.
 
-## What it does
+## Demo
 
-- Creates, edits, saves, and discards bookings with full draft handling
-- Calculates the booking end date from the package duration
-- Records travellers, including a head-of-family relationship
-- Shows Arabic and English content, with a right-to-left layout demo
+| Video | Topic |
+|---|---|
+| [Arabic input and layout](https://youtu.be/pqaiIJXkJM4) | Typing Arabic text, and the right-to-left layout of the app |
+| [Draft testing, part 1](https://youtu.be/1dNIk-O3yKw) | Create, discard, and save a booking |
+| [Draft testing, part 2](https://youtu.be/idqEGMSnTws) | Edit a saved booking, then discard or save |
+
+Watch the Arabic video first for the language and layout, then the two draft videos to see how Edit, Save, and Discard change the database tables.
+
+## Screenshots
+
+### Arabic interface
+
+![Booking list in Arabic](docs/images/arabic-list.png)
+![Booking object page in Arabic](docs/images/arabic-object-page.png)
+![Traveller with an Arabic name](docs/images/arabic-traveller.png)
+
+### Service
+
+![Service binding published](docs/images/service_binding.png)
+![Service definition](docs/images/service_definition.png)
+
+### Behavior
+
+![Root behavior definition](docs/images/root-bdef.png)
+
+### Database tables
+
+![Booking table](docs/images/databasetable_booking.png)
+![Step table](docs/images/database_table_steps.png)
+![Complaint table](docs/images/databasetable_complain.png)
+![Package table](docs/images/database_table_package.png)
+![Service provider table](docs/images/databasetable_servicepr.png)
+![Traveller table](docs/images/databasetable_traveller.png)
 
 ## Architecture
 
 | Layer | Objects |
 |---|---|
-| Database | `zhj_bkng`, `zhj_trv`, `zhj_bk_stp`, `zhj_cmp`, `zhj_pkg`, `zhj_pkg_stp`, `zhj_prov` and their draft tables `_d` |
+| Database | `zhj_bkng`, `zhj_trv`, `zhj_bk_stp`, `zhj_cmp`, `zhj_pkg`, `zhj_pkg_stp`, `zhj_prov`, and their draft tables `_d` |
 | Interface views | `ZI_HJ_BKNG` (root), `ZI_HJ_TRV`, `ZI_HJ_BK_STP`, `ZI_HJ_CMP` |
 | Behavior | `ZI_HJ_BKNG` (managed, strict, with draft), `ZC_HJ_BKNG` (projection) |
 | Class | `ZBP_HJ_BKNG` (determinations, validations, global authorisation) |
 | Projection views | `ZC_HJ_BKNG`, `ZC_HJ_TRV`, `ZC_HJ_BK_STP`, `ZC_HJ_CMP` |
-| Service | `ZUI_HJ_BKNG` (definition), published as OData V2 - UI |
+| Service | `ZUI_HJ_BKNG`, published as OData V2 - UI |
 | UI | Metadata extensions `ZC_HJ_BKNG`, `ZC_HJ_TRV` |
+
+## Draft handling
+
+Draft is enabled on the booking and its three child entities.
+
+1. **Edit** copies the saved row into the draft table. The saved row doesn't change.
+2. **Save** runs PREPARE (validations), then ACTIVATE, which copies the draft to the active table and deletes the draft.
+3. **Discard** deletes the draft and leaves the saved data untouched.
+
+The application layers, from the browser down, are: the Fiori app, the OData service, the projection behavior, the projection views, the root behavior, the class, and the storage tables.
 
 ## Design decisions
 
 **UUID keys.** Every transactional table uses `sysuuid_x16` as its key. A booking's travellers, steps, and complaints store the booking's UUID, so the link never depends on a display number that could clash.
 
-**Display ID separate from the key.** `BookingId` (for example `BK-3F9A21C0`) is generated on save by the determination `SetBookingId`. It is for people to read and is not used as a key.
+**Display ID separate from the key.** `BookingId` (for example `BK-3F9A21C0`) is generated on save by the determination `SetBookingId`. It's for people to read and is not used as a key.
 
-**Stored end date.** `end_date` is calculated once on modify, from the package duration in `zhj_pkg`, and stored. Changing the start date or package recalculates it.
-
-**Draft handling.** Each entity has a draft table. Edit copies the saved row into the draft. Save runs PREPARE (validations), then ACTIVATE (copy to the active table). Discard deletes the draft and leaves the saved data untouched.
+**Stored end date.** `end_date` is calculated on modify from the package duration in `zhj_pkg`, and stored. Changing the start date or package recalculates it.
 
 **Strict mode.** The behavior definitions use `strict ( 2 )` to enforce stricter checks at activation.
 
-**Personal data (PDPL).** This project is designed with the Saudi Personal Data Protection Law (PDPL) in mind. Real personal data should not be entered into a demo system. Traveller records are kept to the minimum needed for a booking: name, date of birth, passport reference, and relationship. Any production use would need a lawful basis, a retention policy, and access controls.
+**Personal data (PDPL).** This project is designed with the Saudi Personal Data Protection Law (PDPL) in mind. Real personal data should not be entered into a demo system. Traveller records are limited to what a booking needs: name, date of birth, passport reference, and relationship. Any production use would need a lawful basis, a retention policy, and access controls.
 
 ## Current status
 
 Implemented:
 - Booking, traveller, step, and complaint data model with UUID keys
-- Draft handling for the booking and its children
-- End-date calculation
+- Draft handling for the booking and its child entities
+- End-date calculation from the package duration
 - Booking ID generation on save
 - Fiori Elements list and object pages with hidden technical columns
+- Arabic text entry and right-to-left layout
 
 Planned next:
 - `CopyPackageSteps`: copy the package step template into each new booking's journey timeline
-- `ValidateLeadTraveller`: reject a lead traveller who does not belong to the booking
+- `ValidateLeadTraveller`: reject a lead traveller who doesn't belong to the booking
 - `ValidateHeadInBooking`: reject a head of family from another booking
 - Arabic and English text tables for field labels
 - Value helps for package and provider
 - Complaint mood meter and journey timeline in the UI
+
+The two validations and the step copy are currently empty stubs, so they don't reject or create anything yet.
 
 ## Test scenarios
 
@@ -60,11 +100,12 @@ Planned next:
 2. **Discard a new draft:** create a booking, click Discard Draft, and check no row remains in the active table.
 3. **Edit and discard:** edit a saved booking, change its status, discard, and check the saved status is unchanged.
 4. **Edit and save:** edit a saved booking, change its status, save, and check the active table holds the new value.
-5. **Traveller in Arabic:** add a traveller with an Arabic name and check it is stored and displayed correctly.
+5. **Traveller in Arabic:** add a traveller with an Arabic name and check it's stored and displayed correctly.
 
 ## Repository layout
 
 ```
+docs/images/  screenshots used in this README
 tables/       database table definitions (DDL)
 views/        interface and projection CDS views
 behavior/     behavior definitions (managed and projection)
@@ -75,11 +116,4 @@ services/     service definition
 
 ## Running it
 
-1. Create a package in ABAP Development Tools on a BTP ABAP Environment, for example `ZHAJJ_TRACKER_RL`.
-2. Create the objects in the order: tables, views, behavior definitions, class, projections, metadata extensions, service definition, service binding.
-3. Publish the service binding and open the preview.
-4. Seed the package table with two example packages, for example `UMRAH01` (10 days) and `HAJJ01` (30 days).
-
-## Licence and contact
-
-Educational and portfolio project. Feel free to read and learn from it. Contact: [LinkedIn](https://linkedin.com/in/sharfunisa-shajahan).
+1. Create a package in ABAP Development Tools on a BTP ABAP Environment, for example
