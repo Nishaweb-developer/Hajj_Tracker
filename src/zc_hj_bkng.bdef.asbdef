@@ -1,0 +1,41 @@
+projection;
+strict ( 2 );
+use draft;
+
+define behavior for ZC_HJ_BKNG alias Booking
+{
+  use create;
+  use update;
+  use delete;
+
+  use action Edit;
+  use action Activate;
+  use action Discard;
+  use action Resume;
+  use action Prepare;
+
+  use association _Traveller { create; with draft; }
+  use association _Step      { create; with draft; }
+  use association _Complaint { create; with draft; }
+}
+
+define behavior for ZC_HJ_TRV alias Traveller
+{
+  use update;
+  use delete;
+  use association _Booking { with draft; }
+}
+
+define behavior for ZC_HJ_BK_STP alias Step
+{
+  use update;
+  use delete;
+  use association _Booking { with draft; }
+}
+
+define behavior for ZC_HJ_CMP alias Complaint
+{
+  use update;
+  use delete;
+  use association _Booking { with draft; }
+}

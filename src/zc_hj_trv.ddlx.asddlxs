@@ -1,0 +1,36 @@
+@Metadata.layer: #CUSTOMER
+@UI.headerInfo: {
+  typeName: 'Traveller',
+  typeNamePlural: 'Travellers',
+  title: { type: #STANDARD, value: 'FullName' }
+}
+annotate view ZC_HJ_TRV with
+{
+  @UI.facet: [{ id: 'Details', purpose: #STANDARD, type: #FIELDGROUP_REFERENCE,
+                targetQualifier: 'Details', label: 'Traveller details', position: 10 }]
+
+  @UI.hidden: true
+  TravellerUuid;
+
+  @UI.hidden: true
+  BookingUuid;
+
+  @UI.hidden: true
+  HeadTrvUuid;
+
+  @UI.lineItem: [{ position: 10, importance: #HIGH, label: 'Full name' }]
+  @UI.fieldGroup: [{ qualifier: 'Details', position: 10, label: 'Full name' }]
+  FullName;
+
+  @UI.lineItem: [{ position: 20, importance: #HIGH, label: 'Date of birth' }]
+  @UI.fieldGroup: [{ qualifier: 'Details', position: 20, label: 'Date of birth' }]
+  DateOfBirth;
+
+  @UI.lineItem: [{ position: 30, importance: #HIGH, label: 'Passport' }]
+  @UI.fieldGroup: [{ qualifier: 'Details', position: 30, label: 'Passport' }]
+  PassportRef;
+
+  @UI.lineItem: [{ position: 40, importance: #MEDIUM, label: 'Relationship' }]
+  @UI.fieldGroup: [{ qualifier: 'Details', position: 40, label: 'Relationship' }]
+  Relationship;
+}

@@ -1,0 +1,129 @@
+managed implementation in class zbp_hj_bkng unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZI_HJ_BKNG alias Booking
+persistent table zhj_bkng
+draft table zhj_bkng_d
+lock master
+total etag LastChanged
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( readonly, numbering : managed ) BookingUuid;
+  field ( readonly ) BookingId, EndDate;
+
+  association _Traveller { create; with draft; }
+  association _Step      { create; with draft; }
+  association _Complaint { create; with draft; }
+
+  determination CalculateEndDate on modify { field StartDate, PackageId; }
+  determination CopyPackageSteps on save   { create; }
+  determination SetBookingId on save       { create; update; }
+
+  validation ValidateLeadTraveller on save { create; update; }
+
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare
+  {
+    validation ValidateLeadTraveller;
+    validation Traveller~ValidateHeadInBooking;
+  }
+
+  mapping for zhj_bkng
+  {
+    BookingUuid       = booking_uuid;
+    BookingId         = booking_id;
+    PackageId         = package_id;
+    StartDate         = start_date;
+    EndDate           = end_date;
+    Status            = status;
+    FamilyBooking     = is_family;
+    LeadTravellerUuid = lead_trv_uuid;
+    LastChanged       = last_changed;
+  }
+}
+
+define behavior for ZI_HJ_TRV alias Traveller
+persistent table zhj_trv
+draft table zhj_trv_d
+lock dependent by _Booking
+authorization dependent by _Booking
+{
+  update;
+  delete;
+
+  field ( readonly ) BookingUuid;
+  field ( readonly, numbering : managed ) TravellerUuid;
+
+  association _Booking { with draft; }
+
+  validation ValidateHeadInBooking on save { create; update; }
+
+  mapping for zhj_trv
+  {
+    TravellerUuid = traveller_uuid;
+    BookingUuid   = booking_uuid;
+    FullName      = full_name;
+    DateOfBirth   = date_of_birth;
+    PassportRef   = passport_ref;
+    HeadTrvUuid   = head_trv_uuid;
+    Relationship  = relationship;
+  }
+}
+
+define behavior for ZI_HJ_BK_STP alias Step
+persistent table zhj_bk_stp
+draft table zhj_bk_stp_d
+lock dependent by _Booking
+authorization dependent by _Booking
+{
+  update;
+  delete;
+
+  field ( readonly ) BookingUuid;
+  field ( readonly, numbering : managed ) StepUuid;
+
+  association _Booking { with draft; }
+
+  mapping for zhj_bk_stp
+  {
+    StepUuid    = step_uuid;
+    BookingUuid = booking_uuid;
+    StepSeq     = step_seq;
+    StepName    = step_name;
+    PlannedDate = planned_date;
+    StepStatus  = step_status;
+  }
+}
+
+define behavior for ZI_HJ_CMP alias Complaint
+persistent table zhj_cmp
+draft table zhj_cmp_d
+lock dependent by _Booking
+authorization dependent by _Booking
+{
+  update;
+  delete;
+
+  field ( readonly ) BookingUuid;
+  field ( readonly, numbering : managed ) ComplaintUuid;
+
+  association _Booking { with draft; }
+
+  mapping for zhj_cmp
+  {
+    ComplaintUuid = complaint_uuid;
+    BookingUuid   = booking_uuid;
+    TravellerUuid = traveller_uuid;
+    Category      = category;
+    ComplaintText = description;
+    Status        = status;
+  }
+}

@@ -1,0 +1,63 @@
+@Metadata.layer: #CUSTOMER
+@UI.headerInfo: {
+  typeName: 'Hajj Tracker',
+  typeNamePlural: 'Hajj Trackers',
+  title: { type: #STANDARD, value: 'PackageId' },
+  description: { value: 'Status' }
+}
+@UI.presentationVariant: [{ qualifier: 'Default', text: 'Hajj Tracker',
+  sortOrder: [{ by: 'StartDate', direction: #DESC }] }]
+  
+  
+  
+  
+annotate view ZC_HJ_BKNG with
+{
+
+@UI.lineItem: [{ position: 35, importance: #MEDIUM, label: 'Days' }]
+DurationDays; 
+
+  @UI.facet: [
+    { id: 'General', purpose: #STANDARD, type: #COLLECTION, label: 'General', position: 10 },
+    { id: 'GeneralInfo', parentId: 'General', purpose: #STANDARD, type: #FIELDGROUP_REFERENCE,
+      targetQualifier: 'General', label: 'Booking details', position: 10 },
+    { id: 'Travellers', purpose: #STANDARD, type: #LINEITEM_REFERENCE,
+      targetElement: '_Traveller', label: 'Travellers', position: 20 }
+  ]
+  
+    @UI.lineItem: [{ position: 10, importance: #HIGH, label: 'Booking' }]
+  @UI.selectionField: [{ position: 10 }]
+  @UI.fieldGroup: [{ qualifier: 'General', position: 5, label: 'Booking ID' }]
+  BookingId;
+
+  @UI.hidden: true
+  BookingUuid;
+
+  @UI.hidden: true
+  LeadTravellerUuid;
+
+ 
+
+  @UI.lineItem: [{ position: 20, importance: #HIGH, label: 'Package' }]
+  @UI.fieldGroup: [{ qualifier: 'General', position: 10, label: 'Package' }]
+  PackageId;
+
+  @UI.lineItem: [{ position: 30, importance: #HIGH, label: 'Start' }]
+  @UI.fieldGroup: [{ qualifier: 'General', position: 20, label: 'Start date' }]
+  StartDate;
+
+  @UI.lineItem: [{ position: 40, importance: #MEDIUM, label: 'End' }]
+  @UI.fieldGroup: [{ qualifier: 'General', position: 30, label: 'End date' }]
+  EndDate;
+
+  @UI.lineItem: [{ position: 50, importance: #HIGH, label: 'Status' }]
+  @UI.selectionField: [{ position: 20 }]
+  @UI.fieldGroup: [{ qualifier: 'General', position: 40, label: 'Status' }]
+  Status;
+
+  @UI.fieldGroup: [{ qualifier: 'General', position: 50, label: 'Family booking' }]
+  FamilyBooking;
+  
+  
+  
+}

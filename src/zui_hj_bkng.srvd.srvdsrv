@@ -1,0 +1,7 @@
+@EndUserText.label: 'Hajj Umrah tracker service'
+define service ZUI_HJ_BKNG {
+  expose ZC_HJ_BKNG   as Booking;
+  expose ZC_HJ_TRV    as Traveller;
+  expose ZC_HJ_BK_STP as Step;
+  expose ZC_HJ_CMP    as Complaint;
+}
